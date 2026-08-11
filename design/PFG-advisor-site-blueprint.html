@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Redesign blueprint for the Pacific Financial Group advisor SharePoint site: audit, information architecture, page mockups, and a web part build guide.">
+<title>PFG Advisor Site Blueprint</title>
+<style>
+  /* ---------- tokens: light is the base, both dark paths redefine only these ---------- */
+  :root {
+    --ink:        #0f2440;
+    --ink-2:      #37516f;
+    --ink-3:      #63799a;
+    --paper:      #ffffff;
+    --paper-2:    #f3f7fc;
+    --paper-3:    #e8eff8;
+    --rule:       #d3dfee;
+    --rule-soft:  #e6edf6;
+    --brand:      #0047bb;
+    --brand-ink:  #003891;
+    --brand-soft: #dce8fb;
+    --on-brand:   #ffffff;
+    --retire:     #8f3a1c;
+    --retire-bg:  #f9e9e2;
+    --shadow:     0 1px 2px rgba(15,36,64,.08), 0 8px 24px rgba(15,36,64,.06);
+    --shadow-lg:  0 2px 4px rgba(15,36,64,.10), 0 18px 44px rgba(15,36,64,.12);
+    --r-lg: 10px;
+    --r:    6px;
+    --r-sm: 4px;
+    --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --display: "Segoe UI Variable Display", "Segoe UI Semibold", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink:        #e8eef7;
+      --ink-2:      #a9bcd4;
+      --ink-3:      #7f94ae;
+      --paper:      #0d1724;
+      --paper-2:    #131f30;
+      --paper-3:    #1a2939;
+      --rule:       #26374c;
+      --rule-soft:  #1d2c3e;
+      --brand:      #6fa4ff;
+      --brand-ink:  #a8c8ff;
+      --brand-soft: #172d4f;
+      --on-brand:   #06152b;
+      --retire:     #e6a184;
+      --retire-bg:  #33201a;
+      --shadow:     0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.35);
+      --shadow-lg:  0 2px 4px rgba(0,0,0,.55), 0 18px 44px rgba(0,0,0,.45);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink:        #e8eef7;
+    --ink-2:      #a9bcd4;
+    --ink-3:      #7f94ae;
+    --paper:      #0d1724;
+    --paper-2:    #131f30;
+    --paper-3:    #1a2939;
+    --rule:       #26374c;
+    --rule-soft:  #1d2c3e;
+    --brand:      #6fa4ff;
+    --brand-ink:  #a8c8ff;
+    --brand-soft: #172d4f;
+    --on-brand:   #06152b;
+    --retire:     #e6a184;
+    --retire-bg:  #33201a;
+    --shadow:     0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.35);
+    --shadow-lg:  0 2px 4px rgba(0,0,0,.55), 0 18px 44px rgba(0,0,0,.45);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper-2);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 { font-family: var(--display); text-wrap: balance; margin: 0; }
+  p { margin: 0; }
+  a { color: var(--brand); }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: var(--r-sm); }
+
+  /* ---------- doc chrome ---------- */
+  .masthead {
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    padding: 40px 24px 0;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .masthead h1 {
+    font-size: clamp(30px, 4.4vw, 46px);
+    line-height: 1.08;
+    letter-spacing: -.022em;
+    font-weight: 700;
+    margin: 10px 0 14px;
+    max-width: 20ch;
+  }
+  .masthead .lede { color: var(--ink-2); max-width: 62ch; font-size: 17px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 4px; }
+  .tag {
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: .04em;
+    border: 1px solid var(--rule); background: var(--paper-2);
+    color: var(--ink-2); padding: 4px 9px; border-radius: 999px;
+  }
+
+  nav.tabs {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--rule);
+    margin-top: 26px;
+  }
+  nav.tabs .wrap { display: flex; gap: 2px; overflow-x: auto; }
+  nav.tabs a {
+    flex: 0 0 auto;
+    padding: 13px 14px;
+    font-size: 13.5px; font-weight: 600; letter-spacing: -.005em;
+    color: var(--ink-2); text-decoration: none;
+    border-bottom: 2px solid transparent;
+  }
+  nav.tabs a:hover { color: var(--brand); border-bottom-color: var(--brand-soft); }
+
+  main { padding: 0 24px 80px; }
+  section.band { padding: 64px 0 8px; scroll-margin-top: 60px; }
+  .sec-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+  .sec-num {
+    font-family: var(--mono); font-size: 12px; color: var(--ink-3);
+    border: 1px solid var(--rule); border-radius: var(--r-sm);
+    padding: 2px 7px; background: var(--paper);
+  }
+  section.band h2 {
+    font-size: clamp(24px, 3vw, 32px); font-weight: 700;
+    letter-spacing: -.02em; line-height: 1.15;
+  }
+  .sec-sub { color: var(--ink-2); max-width: 66ch; margin-top: 12px; }
+
+  .card {
+    background: var(--paper); border: 1px solid var(--rule);
+    border-radius: var(--r-lg); box-shadow: var(--shadow);
+  }
+  .stack { display: grid; gap: 20px; }
+  .cols-2 { display: grid; gap: 20px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .cols-3 { display: grid; gap: 20px; grid-template-columns: repeat(3, minmax(0,1fr)); }
+  @media (max-width: 860px) { .cols-2, .cols-3 { grid-template-columns: 1fr; } }
+
+  h3.blk { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+  h4.blk { font-size: 14px; font-weight: 700; letter-spacing: -.005em; }
+  .body-sm { font-size: 14.5px; color: var(--ink-2); }
+
+  /* ---------- audit ---------- */
+  .audit { margin-top: 28px; display: grid; gap: 14px; }
+  .audit-row {
+    display: grid; grid-template-columns: 132px 1fr 1fr; gap: 20px;
+    padding: 18px 20px; background: var(--paper);
+    border: 1px solid var(--rule); border-radius: var(--r-lg);
+  }
+  @media (max-width: 860px) { .audit-row { grid-template-columns: 1fr; gap: 10px; } }
+  .audit-where { font-family: var(--mono); font-size: 12px; color: var(--ink-3); letter-spacing: .03em; padding-top: 2px; }
+  .audit-row .now { font-size: 14.5px; color: var(--ink-2); }
+  .audit-row .fix { font-size: 14.5px; color: var(--ink); }
+  .fix b { color: var(--brand); font-weight: 600; }
+  .verdict {
+    display: inline-block; font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .1em; text-transform: uppercase; padding: 3px 7px;
+    border-radius: var(--r-sm); margin-bottom: 8px;
+  }
+  .v-keep  { background: var(--brand-soft); color: var(--brand-ink); }
+  .v-cut   { background: var(--retire-bg); color: var(--retire); }
+  .v-move  { background: var(--paper-3); color: var(--ink-2); }
+
+  /* ---------- nav / sitemap ---------- */
+  .navbar-demo {
+    display: flex; flex-wrap: wrap; gap: 4px; padding: 10px;
+    background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r);
+  }
+  .navbar-demo span {
+    font-size: 13.5px; font-weight: 600; padding: 7px 12px;
+    border-radius: var(--r-sm); color: var(--ink-2);
+  }
+  .navbar-demo span.on { background: var(--brand); color: var(--on-brand); }
+  .navbar-demo span.drop::after { content: " ⌄"; color: var(--ink-3); }
+
+  .tree { display: grid; gap: 10px; margin-top: 22px; }
+  .tree-item {
+    display: grid; grid-template-columns: 190px 1fr; gap: 18px;
+    padding: 15px 18px; border: 1px solid var(--rule);
+    border-radius: var(--r); background: var(--paper);
+  }
+  @media (max-width: 720px) { .tree-item { grid-template-columns: 1fr; gap: 6px; } }
+  .tree-item .name { font-weight: 700; font-size: 15px; }
+  .tree-item .name em { display: block; font-family: var(--mono); font-style: normal; font-size: 11.5px; color: var(--ink-3); font-weight: 400; margin-top: 3px; }
+  .tree-item .job { font-size: 14.5px; color: var(--ink-2); }
+
+  /* ---------- mockup frame ---------- */
+  .frame {
+    margin-top: 26px; border: 1px solid var(--rule); border-radius: var(--r-lg);
+    overflow: hidden; box-shadow: var(--shadow-lg); background: var(--paper);
+  }
+  .frame-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 14px; background: var(--paper-3); border-bottom: 1px solid var(--rule);
+  }
+  .frame-bar .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--rule); }
+  .frame-bar .url {
+    font-family: var(--mono); font-size: 11px; color: var(--ink-3);
+    background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 999px; padding: 3px 12px; margin-left: 6px;
+  }
+  .canvas { background: var(--sp-bg, #ffffff); }
+
+  /* ---------- the SharePoint mock design system (locked light, it is the product) ---------- */
+  .sp {
+    --sp-ink: #10233d;
+    --sp-ink-2: #4a5f7d;
+    --sp-ink-3: #6d809b;
+    --sp-line: #dbe4f0;
+    --sp-line-soft: #eaf0f8;
+    --sp-white: #ffffff;
+    --sp-tint: #f2f6fc;
+    --sp-blue: #0047bb;
+    --sp-blue-dark: #002f7a;
+    --sp-navy: #001e4d;
+    color: var(--sp-ink);
+    background: var(--sp-white);
+    font-family: var(--sans);
+  }
+  .sp .suite {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--sp-blue); color: #fff; padding: 9px 18px; font-size: 13px; font-weight: 600;
+  }
+  .sp .suite .mark {
+    width: 20px; height: 20px; border-radius: 3px;
+    background: linear-gradient(140deg, #ffffff 0%, #bcd4ff 100%);
+  }
+  .sp .spnav {
+    display: flex; gap: 2px; align-items: center; flex-wrap: wrap;
+    padding: 0 18px; border-bottom: 1px solid var(--sp-line); background: var(--sp-white);
+  }
+  .sp .spnav a {
+    font-size: 13.5px; font-weight: 600; color: var(--sp-ink-2);
+    text-decoration: none; padding: 14px 12px; border-bottom: 2px solid transparent;
+  }
+  .sp .spnav a.on { color: var(--sp-blue); border-bottom-color: var(--sp-blue); }
+  .sp .inner { max-width: 1040px; margin: 0 auto; padding: 0 28px; }
+  .sp h2.sp-h {
+    font-family: var(--display); font-size: 22px; font-weight: 700;
+    letter-spacing: -.015em; margin: 0 0 4px;
+  }
+  .sp .sp-sub { font-size: 14px; color: var(--sp-ink-2); }
+  .sp .sp-sec { padding: 44px 0; }
+  .sp .sp-sec.tinted { background: var(--sp-tint); }
+  .sp .sec-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 22px; flex-wrap: wrap; }
+  .sp .seeall { font-size: 13.5px; font-weight: 600; color: var(--sp-blue); text-decoration: none; white-space: nowrap; }
+
+  /* hero */
+  .sp .hero { position: relative; background: var(--sp-navy); overflow: hidden; }
+  .sp .hero .photo {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(96deg, rgba(0,30,77,.94) 0%, rgba(0,30,77,.86) 42%, rgba(0,30,77,.18) 78%),
+      url("https://picsum.photos/seed/pfg-advisor-conference-room/1600/700");
+    background-size: cover; background-position: center;
+  }
+  .sp .hero .inner { position: relative; padding-top: 62px; padding-bottom: 62px; }
+  .sp .hero .eyebrow {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .16em;
+    text-transform: uppercase; color: #a9c6ff;
+  }
+  .sp .hero h1 {
+    font-family: var(--display); color: #fff; font-weight: 700;
+    font-size: clamp(28px, 3.6vw, 40px); line-height: 1.1;
+    letter-spacing: -.022em; margin: 12px 0 14px; max-width: 15ch;
+  }
+  .sp .hero p { color: #d6e3fa; font-size: 15.5px; max-width: 46ch; }
+  .sp .hero .cta-row { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+
+  .sp .btn {
+    display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+    font-size: 14px; font-weight: 600; padding: 10px 18px;
+    border-radius: 4px; text-decoration: none; border: 1px solid transparent;
+    transition: background .18s ease, color .18s ease, transform .18s ease;
+  }
+  .sp .btn-primary { background: #fff; color: var(--sp-blue-dark); }
+  .sp .btn-primary:hover { background: #e6eefc; }
+  .sp .btn-ghost { border-color: rgba(255,255,255,.55); color: #fff; }
+  .sp .btn-ghost:hover { background: rgba(255,255,255,.14); }
+  .sp .btn-solid { background: var(--sp-blue); color: #fff; }
+  .sp .btn-solid:hover { background: var(--sp-blue-dark); }
+  .sp .btn:active { transform: translateY(1px); }
+
+  /* quick links row */
+  .sp .quick { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; }
+  .sp .qtile {
+    display: block; text-decoration: none; color: var(--sp-ink);
+    background: var(--sp-white); border: 1px solid var(--sp-line);
+    border-radius: 6px; padding: 16px 16px 18px;
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+  .sp .qtile:hover { border-color: var(--sp-blue); box-shadow: 0 6px 18px rgba(0,71,187,.12); transform: translateY(-1px); }
+  .sp .qtile .glyph { width: 22px; height: 22px; display: block; color: var(--sp-blue); margin-bottom: 12px; }
+  .sp .qtile .t { font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .sp .qtile .d { font-size: 12.5px; color: var(--sp-ink-3); margin-top: 4px; line-height: 1.4; }
+  @media (max-width: 900px) { .sp .quick { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+
+  /* news */
+  .sp .news { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 20px; }
+  @media (max-width: 900px) { .sp .news { grid-template-columns: 1fr; } }
+  .sp .story { display: flex; flex-direction: column; text-decoration: none; color: inherit; }
+  .sp .story .thumb {
+    aspect-ratio: 16/9; border-radius: 6px; overflow: hidden;
+    background: var(--sp-line-soft); margin-bottom: 12px;
+  }
+  .sp .story .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sp .story .date { font-family: var(--mono); font-size: 11px; color: var(--sp-ink-3); letter-spacing: .05em; }
+  .sp .story .t { font-size: 16px; font-weight: 700; line-height: 1.3; margin: 6px 0 6px; letter-spacing: -.01em; }
+  .sp .story:hover .t { color: var(--sp-blue); }
+  .sp .story .d { font-size: 13.5px; color: var(--sp-ink-2); }
+  .sp .story.lead .t { font-size: 20px; }
+
+  /* destination grid */
+  .sp .dests { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); grid-auto-rows: 132px; gap: 14px; }
+  .sp .dest {
+    position: relative; overflow: hidden; border-radius: 8px;
+    text-decoration: none; color: #fff; display: flex; align-items: flex-end;
+    padding: 18px; background: var(--sp-navy);
+  }
+  .sp .dest img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .sp .dest .scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,30,77,.12) 30%, rgba(0,30,77,.88) 100%);
+  }
+  .sp .dest .lbl { position: relative; }
+  .sp .dest .lbl b { display: block; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+  .sp .dest .lbl span { font-size: 12.5px; color: #cfdffb; }
+  .sp .dest.wide { grid-column: span 2; grid-row: span 2; }
+  .sp .dest.flat { background: var(--sp-blue); }
+  .sp .dest.flat .scrim { background: linear-gradient(180deg, rgba(0,47,122,0) 40%, rgba(0,25,70,.5) 100%); }
+  .sp .dest:hover img { transform: scale(1.03); }
+  .sp .dest img { transition: transform .4s cubic-bezier(.2,.7,.3,1); }
+  @media (max-width: 900px) {
+    .sp .dests { grid-template-columns: repeat(2, minmax(0,1fr)); grid-auto-rows: 116px; }
+    .sp .dest.wide { grid-column: span 2; grid-row: span 1; height: 150px; }
+  }
+
+  /* people */
+  .sp .people { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+  @media (max-width: 900px) { .sp .people { grid-template-columns: 1fr; } }
+  .sp .person {
+    display: flex; gap: 12px; align-items: center; padding: 14px 16px;
+    border: 1px solid var(--sp-line); border-radius: 6px; background: var(--sp-white);
+  }
+  .sp .person .av {
+    width: 42px; height: 42px; border-radius: 6px; flex: 0 0 42px; object-fit: cover;
+    background: var(--sp-line-soft);
+  }
+  .sp .person b { display: block; font-size: 14px; font-weight: 700; }
+  .sp .person span { display: block; font-size: 12.5px; color: var(--sp-ink-3); }
+  .sp .person em { display: block; font-style: normal; font-size: 12.5px; color: var(--sp-blue); font-weight: 600; margin-top: 2px; }
+
+  /* audience paths (leads page) */
+  .sp .paths { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+  @media (max-width: 900px) { .sp .paths { grid-template-columns: 1fr; } }
+  .sp .path {
+    display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit;
+    border: 1px solid var(--sp-line); border-left: 3px solid var(--sp-blue);
+    border-radius: 6px; padding: 20px; background: var(--sp-white);
+    transition: box-shadow .18s ease;
+  }
+  .sp .path:hover { box-shadow: 0 8px 22px rgba(0,71,187,.12); }
+  .sp .path b { font-size: 15.5px; letter-spacing: -.01em; }
+  .sp .path p { font-size: 13.5px; color: var(--sp-ink-2); }
+  .sp .path .go { font-size: 13.5px; font-weight: 600; color: var(--sp-blue); margin-top: auto; }
+
+  /* footer */
+  .sp footer.sp-foot { background: var(--sp-navy); color: #cfdffb; padding: 40px 0 28px; }
+  .sp footer.sp-foot .grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; }
+  @media (max-width: 900px) { .sp footer.sp-foot .grid { grid-template-columns: 1fr; gap: 26px; } }
+  .sp footer.sp-foot .wordmark { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 16px; }
+  .sp footer.sp-foot .wordmark .rock {
+    width: 26px; height: 26px; border-radius: 4px;
+    background: linear-gradient(150deg, #ffffff, #9dc0ff);
+  }
+  .sp footer.sp-foot p { font-size: 13px; margin-top: 12px; max-width: 40ch; color: #a9c1e6; }
+  .sp footer.sp-foot h5 {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase;
+    color: #7fa3d8; margin: 0 0 12px; font-weight: 400;
+  }
+  .sp footer.sp-foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+  .sp footer.sp-foot a { color: #dce8fb; text-decoration: none; font-size: 13.5px; }
+  .sp footer.sp-foot a:hover { color: #fff; text-decoration: underline; }
+  .sp footer.sp-foot .legal {
+    margin-top: 30px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.16);
+    display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+    font-size: 12px; color: #8fabd6;
+  }
+
+  /* ---------- spec callouts ---------- */
+  .callouts { display: grid; gap: 10px; margin-top: 22px; }
+  .callout {
+    display: grid; grid-template-columns: 26px 1fr; gap: 14px; align-items: start;
+    padding: 15px 18px; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r);
+  }
+  .callout .n {
+    font-family: var(--mono); font-size: 11.5px; color: var(--on-brand);
+    background: var(--brand); border-radius: var(--r-sm); text-align: center; padding: 3px 0; line-height: 1.4;
+  }
+  .callout .txt { font-size: 14.5px; color: var(--ink-2); }
+  .callout .txt b { color: var(--ink); font-weight: 700; }
+  .callout code, .wp {
+    font-family: var(--mono); font-size: 12.5px; background: var(--paper-3);
+    color: var(--ink); border-radius: var(--r-sm); padding: 1px 6px; white-space: nowrap;
+  }
+
+  /* ---------- tables ---------- */
+  .table-scroll { overflow-x: auto; margin-top: 22px; border: 1px solid var(--rule); border-radius: var(--r-lg); background: var(--paper); }
+  table { border-collapse: collapse; width: 100%; min-width: 640px; }
+  th, td { text-align: left; padding: 13px 18px; font-size: 14px; vertical-align: top; }
+  th {
+    font-family: var(--mono); font-weight: 400; font-size: 11px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--ink-3); border-bottom: 1px solid var(--rule);
+  }
+  td { border-bottom: 1px solid var(--rule-soft); color: var(--ink-2); }
+  tbody tr:last-child td { border-bottom: 0; }
+  td:first-child { color: var(--ink); font-weight: 600; }
+
+  /* ---------- swatches ---------- */
+  .swatches { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; margin-top: 22px; }
+  @media (max-width: 860px) { .swatches { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  .sw { border: 1px solid var(--rule); border-radius: var(--r); overflow: hidden; background: var(--paper); }
+  .sw .chip { height: 62px; }
+  .sw .info { padding: 10px 12px; }
+  .sw .info b { display: block; font-size: 13px; }
+  .sw .info span { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+
+  .steps { counter-reset: s; display: grid; gap: 12px; margin-top: 22px; }
+  .step {
+    display: grid; grid-template-columns: 30px 1fr; gap: 16px;
+    padding: 16px 18px; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r);
+  }
+  .step .idx {
+    counter-increment: s; font-family: var(--mono); font-size: 12px; color: var(--ink-3);
+    border: 1px solid var(--rule); border-radius: var(--r-sm); text-align: center; padding: 2px 0; height: fit-content;
+  }
+  .step .idx::before { content: counter(s, decimal-leading-zero); }
+  .step .txt { font-size: 14.5px; color: var(--ink-2); }
+  .step .txt b { color: var(--ink); }
+
+  .endnote {
+    margin-top: 56px; padding: 22px 24px; border-radius: var(--r-lg);
+    border: 1px solid var(--rule); background: var(--paper); color: var(--ink-2); font-size: 14.5px;
+  }
+  .endnote b { color: var(--ink); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="kicker">Pacific Financial Group / NOCA</div>
+    <h1>An advisor site organized around the question being asked</h1>
+    <p class="lede">
+      A redesign blueprint for the SharePoint advisor site: what the landing page owes its readers,
+      how the pages should nest, and how each block maps to a web part you can actually place in a
+      flexible section.
+    </p>
+    <div class="meta-row">
+      <span class="tag">Redesign, brand preserved</span>
+      <span class="tag">SharePoint modern pages</span>
+      <span class="tag">Fluent-aligned tokens</span>
+      <span class="tag">6 pages</span>
+    </div>
+  </div>
+  <nav class="tabs">
+    <div class="wrap">
+      <a href="#read">The read</a>
+      <a href="#ia">Architecture</a>
+      <a href="#home">Landing page</a>
+      <a href="#leads">Leads page</a>
+      <a href="#kit">Design kit</a>
+      <a href="#build">Building it</a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ 1. THE READ ============ -->
+  <section class="band" id="read">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <h2>What the current site is doing to your reader</h2>
+    </div>
+    <p class="sec-sub">
+      An advisor lands here with a task already in mind: find a form, book a session, look up who to call.
+      Every element that does not serve a task in progress is competing with one that does. The pages you
+      shared are structured by who owns the content, not by what an advisor came to do.
+    </p>
+
+    <div class="audit">
+      <div class="audit-row">
+        <div class="audit-where">Home, right rail</div>
+        <div class="now"><span class="verdict v-move">Move</span>Nine staff cards run the full height of the landing page, next to the newest resource. It is the largest single block on the most valuable page.</div>
+        <div class="fix">The full roster belongs on <b>Meet the team</b>. Home keeps three names: the person you call first, the person who owns leads, the person who owns marketing.</div>
+      </div>
+      <div class="audit-row">
+        <div class="audit-where">Home, hero</div>
+        <div class="now"><span class="verdict v-keep">Keep, sharpen</span>The photo and welcome paragraph read as a bulletin board. One button, "Help Me Page", sits under a paragraph describing the site rather than the work.</div>
+        <div class="fix">Lead with the job, not the site. One headline, one line of purpose, <b>one primary action plus one secondary</b>. The photo moves behind a scrim so type stays legible.</div>
+      </div>
+      <div class="audit-row">
+        <div class="audit-where">Home, body</div>
+        <div class="now"><span class="verdict v-cut">Missing</span>"Newest Resources for You" holds a single item with no date. There is nowhere for an announcement to land, so announcements become emails.</div>
+        <div class="fix">A real <b>What's new</b> row driven by the News web part. Three dated posts, newest first. Publishing a post is how the page stays alive without a redesign.</div>
+      </div>
+      <div class="audit-row">
+        <div class="audit-where">Leads, hero</div>
+        <div class="now"><span class="verdict v-move">Move</span>Three bold questions stack in the hero, all at the same weight, above one booking button. The reader has to self-diagnose before the page helps.</div>
+        <div class="fix">Those three questions are the page's real structure. Promote them to a <b>three-path row</b> directly under the hero, each linking to the right block.</div>
+      </div>
+      <div class="audit-row">
+        <div class="audit-where">Leads, tile grid</div>
+        <div class="now"><span class="verdict v-keep">Keep, fix</span>The image mosaic is the strongest layout on the site. Two tiles carry no image, label weight varies, and "Leads Campion" is misspelled.</div>
+        <div class="fix">Make it the house pattern for hub grids: <b>one large tile plus four</b>, every tile with a photo, a single label weight, a scrim on all of them.</div>
+      </div>
+      <div class="audit-row">
+        <div class="audit-where">Meet the team</div>
+        <div class="now"><span class="verdict v-cut">Retire</span>The employee directory is a screenshot of a spreadsheet. It cannot be searched, sorted, copied, or read on a phone, and it shows email addresses as flat pixels.</div>
+        <div class="fix">Replace with a <b>list web part</b> filtered to the directory, or a link to the source file. Whichever you pick, the reader must be able to search it.</div>
+      </div>
+      <div class="audit-row">
+        <div class="audit-where">Help Me Page</div>
+        <div class="now"><span class="verdict v-keep">Keep, restyle</span>Task-shaped and genuinely useful. The navy gradient tiles with yellow second lines are off-brand and the yellow on navy is a contrast risk at small sizes.</div>
+        <div class="fix">Same grid, brand blue, <b>one text color per tile</b>. The second line becomes a plain descriptor under the label, not a color change mid-sentence.</div>
+      </div>
+      <div class="audit-row">
+        <div class="audit-where">Marketing</div>
+        <div class="now"><span class="verdict v-cut">Retire</span>"More Updates Pending" is published to the live page. It tells every advisor the section is unfinished.</div>
+        <div class="fix">Unfinished sections stay unpublished. If the space must be held, hold it with <b>something usable today</b>: the contact card for whoever is building it.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. IA ============ -->
+  <section class="band" id="ia">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <h2>Six destinations, one row, no dead ends</h2>
+    </div>
+    <p class="sec-sub">
+      Current navigation mixes a task ("Help Me Page"), two content owners ("Marketing", "Leads"), an
+      audience ("Wholesaler Contacts"), and an internal acronym ("NOCA Trainings"). Advisors do not know
+      which mental model to use, so they guess. Group by the work, and put every people page behind one label.
+    </p>
+
+    <div class="navbar-demo" style="margin-top:24px">
+      <span class="on">Home</span>
+      <span>Get help</span>
+      <span>Leads</span>
+      <span>Marketing</span>
+      <span>Training</span>
+      <span class="drop">Contacts</span>
+    </div>
+
+    <div class="tree">
+      <div class="tree-item">
+        <div class="name">Home <em>/SitePages/Home.aspx</em></div>
+        <div class="job">The five things most advisors need, what changed this month, and the doorway to each hub. Nothing lives only here.</div>
+      </div>
+      <div class="tree-item">
+        <div class="name">Get help <em>was: Help Me Page</em></div>
+        <div class="job">The request launcher. Every "how do I" with a form or a mailto behind it. Keeps its current grid, restyled.</div>
+      </div>
+      <div class="tree-item">
+        <div class="name">Leads <em>/SitePages/Leads.aspx</em></div>
+        <div class="job">Three entry paths by where the advisor stands today, then program resources, then who to book with.</div>
+      </div>
+      <div class="tree-item">
+        <div class="name">Marketing <em>/SitePages/Marketing.aspx</em></div>
+        <div class="job">Brand assets, capability decks, profile and Bookings requests, social. Splits into "use this today" and "request this".</div>
+      </div>
+      <div class="tree-item">
+        <div class="name">Training <em>was: NOCA Trainings</em></div>
+        <div class="job">Onboarding path for new advisors and the recorded session library. New hire content moves here out of Leads.</div>
+      </div>
+      <div class="tree-item">
+        <div class="name">Contacts <em>parent with three children</em></div>
+        <div class="job">Our team (the roster and searchable directory), Wholesalers, Business partners. Three pages that answer one question get one label.</div>
+      </div>
+    </div>
+
+    <div class="cols-2" style="margin-top:26px">
+      <div class="card" style="padding:22px 24px">
+        <h3 class="blk">Every page uses the same five bands</h3>
+        <p class="body-sm" style="margin-top:10px">
+          Page header with a purpose line. One primary action. The content, in at most three groups.
+          Who to contact. Site footer. When a page cannot fill the middle, it publishes with fewer
+          groups rather than with a placeholder.
+        </p>
+      </div>
+      <div class="card" style="padding:22px 24px">
+        <h3 class="blk">One link, one home</h3>
+        <p class="body-sm" style="margin-top:10px">
+          A resource lives on exactly one hub page and is pointed at from anywhere else. Today the
+          website profile request appears on Home, Get help, and Marketing with three different labels.
+          Pick the label once and reuse the string everywhere.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. HOME ============ -->
+  <section class="band" id="home">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <h2>Landing page</h2>
+    </div>
+    <p class="sec-sub">
+      Five bands, top to bottom: who this is for and the one action, the five most-used links, what
+      changed, where to go next, who to call. An advisor who reads only the first screen still leaves with
+      the thing they came for.
+    </p>
+
+    <div class="frame">
+      <div class="frame-bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="url">pacificfinancialgroup.sharepoint.com/SitePages/Home.aspx</span>
+      </div>
+      <div class="canvas sp">
+        <div class="suite"><span class="mark"></span> Pacific Financial Group</div>
+        <div class="spnav">
+          <a href="#home" class="on">Home</a>
+          <a href="#home">Get help</a>
+          <a href="#home">Leads</a>
+          <a href="#home">Marketing</a>
+          <a href="#home">Training</a>
+          <a href="#home">Contacts</a>
+        </div>
+
+        <div class="hero">
+          <div class="photo"></div>
+          <div class="inner">
+            <div class="eyebrow">NOCA / Region 0</div>
+            <h1>Resources for the practice you are building</h1>
+            <p>Forms, program contacts, marketing assets, and the people who can unblock you, in one place.</p>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="#home">Get help now</a>
+              <a class="btn btn-ghost" href="#home">Open PA CONNECT</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="sp-sec">
+          <div class="inner">
+            <div class="sec-top">
+              <div>
+                <h2 class="sp-h">Start here</h2>
+                <p class="sp-sub">The five links this site gets asked for most.</p>
+              </div>
+            </div>
+            <div class="quick">
+              <a class="qtile" href="#home">
+                <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                <span class="t">PA CONNECT</span>
+                <span class="d">Client lookup and Smart Chat</span>
+              </a>
+              <a class="qtile" href="#home">
+                <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M9 10h6"/></svg>
+                <span class="t">Get help</span>
+                <span class="d">Send a request to your SSA</span>
+              </a>
+              <a class="qtile" href="#home">
+                <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+                <span class="t">Website profile</span>
+                <span class="d">Request an update</span>
+              </a>
+              <a class="qtile" href="#home">
+                <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+                <span class="t">Book a session</span>
+                <span class="d">30 minutes on Leads</span>
+              </a>
+              <a class="qtile" href="#home">
+                <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1.5 1.5 0 0 1-1.7 1.5A16 16 0 0 1 3.5 5.7 1.5 1.5 0 0 1 5 4z"/></svg>
+                <span class="t">Wholesalers</span>
+                <span class="d">Who covers your product</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="sp-sec tinted">
+          <div class="inner">
+            <div class="sec-top">
+              <div>
+                <h2 class="sp-h">What's new</h2>
+                <p class="sp-sub">Program changes, new assets, and dates worth putting on your calendar.</p>
+              </div>
+              <a class="seeall" href="#home">All updates</a>
+            </div>
+            <div class="news">
+              <a class="story lead" href="#home">
+                <span class="thumb"><img src="https://picsum.photos/seed/pfg-smartchat-screen/800/450" alt="The PA CONNECT dashboard showing client search and Smart Chat"></span>
+                <span class="date">July 28, 2026</span>
+                <span class="t">Smart Chat is live in PA CONNECT for all NOCA advisors</span>
+                <span class="d">Client lookup, agenda, and quick links now sit on one screen. Sign in with your Prudential credentials.</span>
+              </a>
+              <a class="story" href="#home">
+                <span class="thumb"><img src="https://picsum.photos/seed/pfg-capabilities-brochure/600/338" alt="Cover of the Pacific Financial Group capabilities brochure"></span>
+                <span class="date">July 14, 2026</span>
+                <span class="t">Refreshed capabilities brochure, dated for 2026</span>
+                <span class="d">Compliance-approved. The 2024 version has been removed from Marketing.</span>
+              </a>
+              <a class="story" href="#home">
+                <span class="thumb"><img src="https://picsum.photos/seed/pfg-leads-workshop/600/338" alt="Advisors seated at a workshop table taking notes"></span>
+                <span class="date">June 30, 2026</span>
+                <span class="t">Lead score sessions open through September</span>
+                <span class="d">Thirty minutes with Kayla Valimont to read your score and set a follow-up cadence.</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="sp-sec">
+          <div class="inner">
+            <div class="sec-top">
+              <div>
+                <h2 class="sp-h">Where to go next</h2>
+                <p class="sp-sub">Each hub owns its resources. Nothing here is a duplicate.</p>
+              </div>
+            </div>
+            <div class="dests">
+              <a class="dest wide" href="#leads">
+                <img src="https://picsum.photos/seed/pfg-leads-desk-notes/900/700" alt="An advisor reviewing a lead list at a desk">
+                <span class="scrim"></span>
+                <span class="lbl"><b>Leads</b><span>Program overview, lead score, champion booking</span></span>
+              </a>
+              <a class="dest" href="#home">
+                <img src="https://picsum.photos/seed/pfg-marketing-assets/500/400" alt="Printed marketing materials laid out on a table">
+                <span class="scrim"></span>
+                <span class="lbl"><b>Marketing</b><span>Brochures, logos, social</span></span>
+              </a>
+              <a class="dest" href="#home">
+                <img src="https://picsum.photos/seed/pfg-training-room/500/400" alt="A training session in progress in a conference room">
+                <span class="scrim"></span>
+                <span class="lbl"><b>Training</b><span>New hire path, recordings</span></span>
+              </a>
+              <a class="dest flat" href="#home">
+                <span class="scrim"></span>
+                <span class="lbl"><b>Get help</b><span>Licensing, access, ordering</span></span>
+              </a>
+              <a class="dest" href="#home">
+                <img src="https://picsum.photos/seed/pfg-team-portrait-wall/500/400" alt="Portraits of the Pacific Financial Group team">
+                <span class="scrim"></span>
+                <span class="lbl"><b>Contacts</b><span>Our team, wholesalers, partners</span></span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="sp-sec tinted">
+          <div class="inner">
+            <div class="sec-top">
+              <div>
+                <h2 class="sp-h">Who to call first</h2>
+                <p class="sp-sub">Start with your Sales Support Administrator. They route anything they cannot answer.</p>
+              </div>
+              <a class="seeall" href="#home">Full team</a>
+            </div>
+            <div class="people">
+              <div class="person">
+                <img class="av" src="https://picsum.photos/seed/kayla-valimont-portrait/120/120" alt="Kayla Valimont">
+                <span><b>Kayla Valimont</b><span>Sales Support Administrator</span><em>Leads and bookings</em></span>
+              </div>
+              <div class="person">
+                <img class="av" src="https://picsum.photos/seed/andrew-tai-portrait/120/120" alt="Andrew Tai">
+                <span><b>Andrew Tai</b><span>Business Development Manager</span><em>Practice growth</em></span>
+              </div>
+              <div class="person">
+                <img class="av" src="https://picsum.photos/seed/breann-song-portrait/120/120" alt="Breann Song">
+                <span><b>Breann Song</b><span>Sales Support Administrator</span><em>Marketing requests</em></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="sp-foot">
+          <div class="inner">
+            <div class="grid">
+              <div>
+                <div class="wordmark"><span class="rock"></span> Prudential</div>
+                <p>Pacific Financial Group and NOCA. An internal site for Prudential Advisors and their support teams.</p>
+                <a class="btn btn-solid" style="margin-top:16px" href="#home">Contact our team</a>
+              </div>
+              <div>
+                <h5>Resources</h5>
+                <ul>
+                  <li><a href="#home">Get help</a></li>
+                  <li><a href="#leads">Leads</a></li>
+                  <li><a href="#home">Marketing</a></li>
+                  <li><a href="#home">Training</a></li>
+                </ul>
+              </div>
+              <div>
+                <h5>People</h5>
+                <ul>
+                  <li><a href="#home">Our team</a></li>
+                  <li><a href="#home">Wholesaler contacts</a></li>
+                  <li><a href="#home">Business partners</a></li>
+                  <li><a href="#home">Employee directory</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="legal">
+              <span>For internal use by Prudential Advisors. Do not distribute to clients.</span>
+              <span>Page owner: NOCA Sales Support. Updated August 2026.</span>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <div class="callouts">
+      <div class="callout"><span class="n">A</span><span class="txt"><b>The hero holds four elements and stops.</b> Eyebrow, headline, one line, two buttons. The welcome paragraph explaining what the site is comes out; an advisor already clicked the link, they know where they are.</span></div>
+      <div class="callout"><span class="n">B</span><span class="txt"><b>Start here is five links, not four buttons and a search.</b> Pull the five from your actual SSA request volume. Reorder it quarterly. This row is the cheapest thing on the site to keep accurate.</span></div>
+      <div class="callout"><span class="n">C</span><span class="txt"><b>What's new is the section you asked for.</b> It is the News web part, so publishing a post updates the page with no editing. Three items, dated, newest first. If nothing has changed in a quarter, that is worth seeing too.</span></div>
+      <div class="callout"><span class="n">D</span><span class="txt"><b>The tile mosaic from your Leads page becomes the house grid.</b> One large tile plus four, every tile carrying a photo and a scrim. Five hubs, five cells, no filler tile.</span></div>
+      <div class="callout"><span class="n">E</span><span class="txt"><b>Three people, not nine.</b> Each has a routing line under their title, so the reader picks by problem rather than by job title.</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 4. LEADS ============ -->
+  <section class="band" id="leads">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <h2>Leads page</h2>
+    </div>
+    <p class="sec-sub">
+      Your strongest page already. The three questions stacked in the hero are doing real work, they are
+      just in the wrong place: they are the page's structure, so they become the first thing under the hero
+      and each one lands the reader in the right block.
+    </p>
+
+    <div class="frame">
+      <div class="frame-bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="url">pacificfinancialgroup.sharepoint.com/SitePages/Leads.aspx</span>
+      </div>
+      <div class="canvas sp">
+        <div class="suite"><span class="mark"></span> Pacific Financial Group</div>
+        <div class="spnav">
+          <a href="#leads">Home</a>
+          <a href="#leads">Get help</a>
+          <a href="#leads" class="on">Leads</a>
+          <a href="#leads">Marketing</a>
+          <a href="#leads">Training</a>
+          <a href="#leads">Contacts</a>
+        </div>
+
+        <div class="hero">
+          <div class="photo" style="background-image:
+            linear-gradient(96deg, rgba(0,30,77,.94) 0%, rgba(0,30,77,.84) 44%, rgba(0,30,77,.2) 80%),
+            url('https://picsum.photos/seed/pfg-canyon-ridge-light/1600/700');"></div>
+          <div class="inner">
+            <div class="eyebrow">Program</div>
+            <h1>Leads</h1>
+            <p>How the program works, what your score means, and the people who help you work it.</p>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="#leads">Book a 30 minute session</a>
+              <a class="btn btn-ghost" href="#leads">Program overview</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="sp-sec">
+          <div class="inner">
+            <div class="sec-top">
+              <div>
+                <h2 class="sp-h">Where are you today?</h2>
+                <p class="sp-sub">Pick the one that sounds like you. Each goes straight to the right resources.</p>
+              </div>
+            </div>
+            <div class="paths">
+              <a class="path" href="#leads">
+                <b>I have not started with Leads</b>
+                <p>What the program is, what you are agreeing to, and how enrollment works. Ten minutes of reading before you commit.</p>
+                <span class="go">Start with the overview</span>
+              </a>
+              <a class="path" href="#leads">
+                <b>I am enrolled and want a refresh</b>
+                <p>Read your current lead score, tighten your follow-up cadence, and see what other advisors in the region are running.</p>
+                <span class="go">See advisor strategies</span>
+              </a>
+              <a class="path" href="#leads">
+                <b>I support an advisor's leads</b>
+                <p>The MA and FP view: what you can action on their behalf, what needs their sign-off, and who to escalate to.</p>
+                <span class="go">Open champion resources</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="sp-sec tinted">
+          <div class="inner">
+            <div class="sec-top">
+              <div>
+                <h2 class="sp-h">Program resources</h2>
+                <p class="sp-sub">Everything the Leads program publishes, in one grid.</p>
+              </div>
+            </div>
+            <div class="dests">
+              <a class="dest wide" href="#leads">
+                <img src="https://picsum.photos/seed/pfg-open-office-glass/900/700" alt="An open plan office with glass meeting rooms">
+                <span class="scrim"></span>
+                <span class="lbl"><b>Leads program overview</b><span>How referrals reach you and what you owe them</span></span>
+              </a>
+              <a class="dest" href="#leads">
+                <img src="https://picsum.photos/seed/pfg-lead-score-chart/500/400" alt="A scoring dashboard on a laptop screen">
+                <span class="scrim"></span>
+                <span class="lbl"><b>Find your lead score</b><span>Check and read your number</span></span>
+              </a>
+              <a class="dest flat" href="#leads">
+                <span class="scrim"></span>
+                <span class="lbl"><b>Lead champion resources</b><span>For MAs and FPs</span></span>
+              </a>
+              <a class="dest" href="#leads">
+                <img src="https://picsum.photos/seed/pfg-strategy-pins-board/500/400" alt="Colored pins marking targets on a planning board">
+                <span class="scrim"></span>
+                <span class="lbl"><b>Advisor strategies</b><span>What is working in the region</span></span>
+              </a>
+              <a class="dest" href="#leads">
+                <img src="https://picsum.photos/seed/pfg-new-hire-onboarding/500/400" alt="A new advisor being welcomed at a desk">
+                <span class="scrim"></span>
+                <span class="lbl"><b>New advisor resources</b><span>Prudential new hire path</span></span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="sp-sec">
+          <div class="inner">
+            <div class="sec-top">
+              <div>
+                <h2 class="sp-h">Who to book with</h2>
+                <p class="sp-sub">Firm contacts first. The Western Territory team handles escalations.</p>
+              </div>
+            </div>
+            <div class="people">
+              <div class="person">
+                <img class="av" src="https://picsum.photos/seed/kayla-valimont-portrait/120/120" alt="Kayla Valimont">
+                <span><b>Kayla Valimont</b><span>Sales Support Administrator</span><em>Best first contact</em></span>
+              </div>
+              <div class="person">
+                <img class="av" src="https://picsum.photos/seed/bradley-knuffke-portrait/120/120" alt="Bradley Knuffke">
+                <span><b>Bradley Knuffke</b><span>Regional Director</span><em>Program questions</em></span>
+              </div>
+              <div class="person">
+                <img class="av" src="https://picsum.photos/seed/zoe-nuccio-portrait/120/120" alt="Zoe Nuccio">
+                <span><b>Zoe Nuccio</b><span>Senior Leads Business Consultant</span><em>Western Territory</em></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="sp-foot">
+          <div class="inner">
+            <div class="grid">
+              <div>
+                <div class="wordmark"><span class="rock"></span> Prudential</div>
+                <p>Pacific Financial Group and NOCA. An internal site for Prudential Advisors and their support teams.</p>
+                <a class="btn btn-solid" style="margin-top:16px" href="#leads">Contact our team</a>
+              </div>
+              <div>
+                <h5>Resources</h5>
+                <ul>
+                  <li><a href="#leads">Get help</a></li>
+                  <li><a href="#leads">Leads</a></li>
+                  <li><a href="#leads">Marketing</a></li>
+                  <li><a href="#leads">Training</a></li>
+                </ul>
+              </div>
+              <div>
+                <h5>People</h5>
+                <ul>
+                  <li><a href="#leads">Our team</a></li>
+                  <li><a href="#leads">Wholesaler contacts</a></li>
+                  <li><a href="#leads">Business partners</a></li>
+                  <li><a href="#leads">Employee directory</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="legal">
+              <span>For internal use by Prudential Advisors. Do not distribute to clients.</span>
+              <span>Page owner: NOCA Sales Support. Updated August 2026.</span>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <div class="callouts">
+      <div class="callout"><span class="n">A</span><span class="txt"><b>The hero says one word.</b> "Leads" plus a line of purpose. The three questions moved down, so the headline no longer has to do their job.</span></div>
+      <div class="callout"><span class="n">B</span><span class="txt"><b>Three paths, three destinations, no overlap.</b> Each card names a situation in the advisor's words and ends with the action. A reader in a hurry needs to read three sentences, not scan a mosaic.</span></div>
+      <div class="callout"><span class="n">C</span><span class="txt"><b>New hire resources move onto this grid</b> from the standalone band above the tiles, and get a second home under Training. The Prudential link stays as the destination.</span></div>
+      <div class="callout"><span class="n">D</span><span class="txt"><b>Contacts merge into one row.</b> "NOCA Leads Contact" and "Western Territory" were two separate blocks answering the same question. One row, with the territory role named on the card.</span></div>
+      <div class="callout"><span class="n">E</span><span class="txt"><b>Your footer, finished.</b> Identity and purpose, two link columns, one contact action, and the internal-use line that a client-facing screenshot will eventually need.</span></div>
+    </div>
+  </section>
+
+  <!-- ============ 5. KIT ============ -->
+  <section class="band" id="kit">
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <h2>Design kit</h2>
+    </div>
+    <p class="sec-sub">
+      Small enough to hold in your head while editing. Every value below is settable in SharePoint through
+      the section background picker, the theme, or a web part property. Nothing here needs code.
+    </p>
+
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#0047bb"></div><div class="info"><b>Brand blue</b><span>#0047BB</span></div></div>
+      <div class="sw"><div class="chip" style="background:#001e4d"></div><div class="info"><b>Hero navy</b><span>#001E4D</span></div></div>
+      <div class="sw"><div class="chip" style="background:#10233d"></div><div class="info"><b>Body ink</b><span>#10233D</span></div></div>
+      <div class="sw"><div class="chip" style="background:#f2f6fc"></div><div class="info"><b>Section tint</b><span>#F2F6FC</span></div></div>
+      <div class="sw"><div class="chip" style="background:#dbe4f0"></div><div class="info"><b>Hairline</b><span>#DBE4F0</span></div></div>
+    </div>
+
+    <div class="cols-3" style="margin-top:22px">
+      <div class="card" style="padding:22px 24px">
+        <h3 class="blk">One accent, all the way down</h3>
+        <p class="body-sm" style="margin-top:10px">
+          Blue is the only color that means "you can click this". The yellow on the Help Me tiles and the
+          lavender gradient on the current home rail both go. Section tint alternates white and
+          <span class="wp">#F2F6FC</span> so bands separate without a border.
+        </p>
+      </div>
+      <div class="card" style="padding:22px 24px">
+        <h3 class="blk">Type, three sizes and stop</h3>
+        <p class="body-sm" style="margin-top:10px">
+          Page title 40px, section heading 22px, body 14 to 15px. Segoe UI throughout, which is what
+          SharePoint renders anyway. Weight carries hierarchy, not color: never change color mid-label
+          the way the current tiles do.
+        </p>
+      </div>
+      <div class="card" style="padding:22px 24px">
+        <h3 class="blk">Corners and depth</h3>
+        <p class="body-sm" style="margin-top:10px">
+          4px on buttons, 6px on cards and link tiles, 8px on image tiles. No shadow at rest; hover raises
+          the tile with a blue-tinted shadow. Photos always carry a scrim so white text stays legible
+          against any image.
+        </p>
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Component</th><th>Where it appears</th><th>Rule</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Page header</td><td>Every page</td><td>Image layout, dark scrim, left-aligned. Title plus one purpose line. Never more than two buttons.</td></tr>
+          <tr><td>Link tile row</td><td>Home "Start here", Get help</td><td>Icon, label, one descriptor line. Five across at desktop, two on phone. Same icon family everywhere.</td></tr>
+          <tr><td>Image mosaic</td><td>Home hubs, Leads resources, Marketing</td><td>One large plus four. Every cell has a photo or a solid blue fill. No empty cells, no text-only tiles.</td></tr>
+          <tr><td>Path card</td><td>Leads, Training</td><td>Three across. Situation in bold, two lines of detail, action last. Blue left edge, no shadow at rest.</td></tr>
+          <tr><td>Person row</td><td>Every page, near the bottom</td><td>Three people maximum outside the Contacts pages. Name, title, and what to bring them.</td></tr>
+          <tr><td>News story</td><td>Home only</td><td>Three posts, dated, newest first. Lead story gets the wide cell and a larger headline.</td></tr>
+          <tr><td>Footer</td><td>Every page</td><td>Identical on all six pages. Identity, two link columns, one contact action, internal-use line.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="cols-2" style="margin-top:22px">
+      <div class="card" style="padding:22px 24px">
+        <h4 class="blk">Writing rules that keep pages consistent</h4>
+        <p class="body-sm" style="margin-top:10px">
+          Sentence case on every heading and tile. One label per destination, reused everywhere: it is
+          "Get help" in the nav, the hero button, and the footer, never "Help Me Page" in one place and
+          "Need help?" in another. Descriptors say what the reader gets, not what the page contains.
+        </p>
+      </div>
+      <div class="card" style="padding:22px 24px">
+        <h4 class="blk">Accessibility, the parts that get missed</h4>
+        <p class="body-sm" style="margin-top:10px">
+          Alt text on every image web part, including the tile photos. No text baked into an uploaded
+          image, which is why the directory screenshot has to go. Check white-on-photo contrast with the
+          scrim applied, and give every link a visible focus state.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6. BUILD ============ -->
+  <section class="band" id="build">
+    <div class="sec-head">
+      <span class="sec-num">06</span>
+      <h2>Building it in SharePoint</h2>
+    </div>
+    <p class="sec-sub">
+      Every band above maps to a stock web part. The flexible section is what lets the hero scrim, the
+      mosaic, and the footer sit the way they are drawn: it gives you free placement and a section
+      background instead of the fixed one, two, or three column layouts.
+    </p>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Band</th><th>Section type</th><th>Web part</th><th>Settings that matter</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Hero</td><td>Full width</td><td><span class="wp">Hero</span>, One tile layout</td><td>Image, title, call to action. If the scrim is too light, upload the photo pre-darkened rather than fighting the overlay.</td></tr>
+          <tr><td>Start here</td><td>Flexible</td><td><span class="wp">Quick links</span>, Compact or Button layout</td><td>Turn icons on, descriptions on. Five items. Keep audience targeting off so the row never changes shape.</td></tr>
+          <tr><td>What's new</td><td>Flexible, tinted background</td><td><span class="wp">News</span>, Side by side or Hub layout</td><td>Source: this site. Three items. Publish posts rather than editing the page.</td></tr>
+          <tr><td>Where to go next</td><td>Flexible</td><td><span class="wp">Quick links</span>, Tiles layout</td><td>Set a background image per link. This is the same web part your current Leads mosaic uses.</td></tr>
+          <tr><td>Path cards</td><td>Three column</td><td><span class="wp">Call to action</span> x3, or <span class="wp">Text</span> in three columns</td><td>Call to action gives you the button; Text gives you more room for the two detail lines. Pick one and use it on both pages.</td></tr>
+          <tr><td>Who to contact</td><td>Flexible, tinted background</td><td><span class="wp">People</span>, Descriptive layout</td><td>Descriptive layout is what exposes the routing line under each title.</td></tr>
+          <tr><td>Footer</td><td>Site footer, or a flexible section</td><td>Site footer, or <span class="wp">Image</span> plus <span class="wp">Quick links</span></td><td>The built-in footer is applied once and appears everywhere. A section-built footer has to be copied to all six pages, so build it once as a page template.</td></tr>
+          <tr><td>Employee directory</td><td>Full width</td><td><span class="wp">List</span> or <span class="wp">File viewer</span></td><td>Whichever you choose, the reader must be able to search and copy. No screenshots of spreadsheets.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="steps">
+      <div class="step"><span class="idx"></span><span class="txt"><b>Set the theme and navigation first.</b> Apply the six-item nav and the site theme before touching a page. Half the visual inconsistency between your pages today is different pages solving the same theming problem locally.</span></div>
+      <div class="step"><span class="idx"></span><span class="txt"><b>Build one page, save it as a template.</b> Finish the Leads page, since it is closest to done, then Save as template. Every other page starts from it, which is what keeps the footer and the contact band identical.</span></div>
+      <div class="step"><span class="idx"></span><span class="txt"><b>Rebuild Home from the template.</b> Move the nine-person rail to Contacts on the way. Home is last to look right and first to be seen, so do it after the pattern is proven.</span></div>
+      <div class="step"><span class="idx"></span><span class="txt"><b>Publish three news posts before launch.</b> An empty What's new row reads as broken. Backfill the three most recent real changes, dated honestly.</span></div>
+      <div class="step"><span class="idx"></span><span class="txt"><b>Fix the strings, then the pixels.</b> One label per destination across nav, tiles, buttons, and footer. Correct "Leads Campion" to "Leads Champion". Retire "More Updates Pending".</span></div>
+      <div class="step"><span class="idx"></span><span class="txt"><b>Read every page on a phone before you call it done.</b> The mosaic and the news row are the two blocks that break first at 390px wide.</span></div>
+    </div>
+
+    <div class="endnote">
+      <b>One thing to verify in your tenant.</b> Flexible section behavior, and whether the site footer is
+      available on your site type, both depend on your SharePoint release and how the tenant is
+      configured. If flexible sections are not available to you, the whole layout still builds with
+      one, two, and three column sections plus section backgrounds. The only thing you lose is free
+      placement inside the hero band.
+    </div>
+  </section>
+</main>
+</body>
+</html>
